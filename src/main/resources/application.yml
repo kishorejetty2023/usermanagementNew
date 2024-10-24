@@ -37,7 +37,7 @@ spring:
 
 
 server:
-  port: 9091
+  port: 9090
 api:
   backed:
     url: http://localhost:9191/api/v1/producer/getMessage
