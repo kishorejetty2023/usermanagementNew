@@ -15,15 +15,25 @@ logging:
     org.hibernate.SQL: DEBUG
     root: INFO
 spring:
-  jpa:
+  properties:
     hibernate:
-      ddl-auto: update
+      dialect: org.hibernate.dialect.MySQL8Dialect
+  hibernate:
+    ddl-auto: update
     show-sql: true
-  datasource:
-    password: Admin@1234
-    username: spring
-    url: jdbc:mysql://localhost:3306/mySpringApps?useSSL=false
-    driver-class-name: com.mysql.cj.jdbc.Driver
+  generate-ddl: true
+#  datasource:
+#    password: Admin@1234
+#    username: spring
+#    url: jdbc:mysql://localhost:3306/mySpringApps?useSSL=false
+#    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  user:
+    datasource:
+      jdbcUrl: jdbc:mysql://localhost:3306/mySpringApps?useSSL=false
+      password: Admin@1234
+      username: spring
+      driver-class-name: com.mysql.cj.jdbc.Driver
 
 
 server:
