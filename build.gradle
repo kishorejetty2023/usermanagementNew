@@ -1,12 +1,13 @@
 plugins {
 	id 'java'
+	id 'jacoco'
 	id 'org.springframework.boot' version '3.3.2'
 	id 'io.spring.dependency-management' version '1.1.6'
 }
 
 group = 'com.java.user.management'
 version = '0.0.1-SNAPSHOT'
-
+def it_Excludes = ['']
 java {
 	toolchain {
 		languageVersion = JavaLanguageVersion.of(17)
@@ -24,7 +25,9 @@ repositories {
 }
 
 ext {
+	//jacoco_bof = system.getenv('JACOCO_BOF')?system.getenv('JACOCO_BOF'):true as boolean
 	set('springCloudVersion', "2023.0.3")
+
 }
 
 dependencies {
@@ -44,6 +47,7 @@ dependencies {
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
 	annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.2'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 
 	//============Check these=====================
 
@@ -55,33 +59,132 @@ dependencyManagement {
 		mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
 	}
 }
-
+def includeTagsProperty = ""
 tasks.named('test') {
 	useJUnitPlatform()
-	exclude '**/*IT.class','**/*E2E.class' // Exclude IT test from Unit
+	exclude '**/*IT.class','**/*E2E.class','**/*StepDefinitions.class' // Exclude IT test from Unit
 }
+var test_excludes = [
+        '**/*Dto.*',
+		'**/*Entity.*',
+		'**/*Exception.*',
+		'**/*Application.*',
+		'**/batch/**',
+		'**/*Config.*',
+		'**/*Logger.*'
+]
+tasks.register('e2eTest', Test, ()->{
+	description = 'Runs the ent-to-end tests.'
+	group = 'verification'
+	systemProerties 'spring.profiles.active': System.getProperty("spring.profiles.active")
 
-tasks.register('integrationTest', Test) {
+	if(includeTagsProperty.isEmpty()){
+		includeTagsProperty = System.getProperty("e2e.includeTags")
+	}
+	useJUnitPlatform(){
+		if(includeTagsProperty!=null){
+			includeTags(includeTagsProperty)
+		}
+	}
+	include '**/*E2E.class'
+	testLogging {
+		events "passed", "skipped", "failed"
+	}
+
+})
+
+tasks.register('integrationTest', Test, ()->{
 	description = 'Runs the integration tests.'
 	group = 'verification'
+
+	useJUnitPlatform()
+	dependsOn test
+
+	testClassesDirs =  sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
 
 	// Include integration tests and exclude unit tests
 	include '**/*IT.class'  // e.g., MyServiceIT for integration tests
-
+	exclude it_Excludes
+	shouldRunAfter test
 	// Use the same test logging and configurations as unit tests
 	testLogging {
 		events "passed", "skipped", "failed"
 	}
-}
-tasks.register('e2eCritical', Test) {
-	description = 'Runs the integration tests.'
+
+})
+
+tasks.register('e2eSmoke', Test, ()->{
+	description = 'Runs the ent-to-end tests annotated with the critical tag.'
 	group = 'verification'
 
-	// Include integration tests and exclude unit tests
-	include '**/*E2E.class'  // e.g., MyServiceIT for integration tests
+	include '**/*E2E.class'
+	includeTagsProperty = "smoke"
 
-	// Use the same test logging and configurations as unit tests
 	testLogging {
 		events "passed", "skipped", "failed"
 	}
+	finalizedBy e2eTest
+})
+tasks.register('e2eCritical', Test, ()->{
+	description = 'Runs the ent-to-end tests annotated with the critical tag.'
+	group = 'verification'
+
+	include '**/*E2E.class'
+	includeTagsProperty = "critical"
+
+	testLogging {
+		events "passed", "skipped", "failed"
+	}
+	finalizedBy e2eTest
+})
+
+jacoco {
+	toolVersion = "0.8.10" // Specify the JaCoCo version
+}
+
+jacocoTestReport {
+	dependsOn test // Ensure tests run before generating the report
+	reports {
+		xml.required = true
+		csv.required = false
+		html.outputLocation = file("${buildDir}/jacocoHtml") // HTML report path
+	}
+	afterEvaluate {
+		classDirectories.setFrom(files(classDirectories.files.collect{
+			fileTree(dir: it,
+			         exclude: test_excludes
+			)
+		}))
+		getExecutionData().setFrom(fileTree(buildDir).include("/jacoco/test.exec").include("/jacoco/integrationTest.exec"))
+	}
+}
+
+jacocoTestCoverageVerification {
+
+	afterEvaluate {
+		classDirectories.setFrom(files(classDirectories.files.collect{
+			fileTree(dir: it,
+			exclude: test_excludes
+			)
+		}))
+	}
+	violationRules {
+		rule {
+			enabled = true
+			element = 'BUNDLE'
+			limit {
+				counter = 'CLASS'
+				value = 'COVEREDRATIO'
+				minimum = 0.01// Set minimum coverage percentage (80%)
+			}
+		}
+	}
+	dependsOn jacocoTestReport
+	mustRunAfter jacocoTestReport
+}
+
+check {
+	dependsOn test, integrationTest
+	finalizedBy jacocoTestCoverageVerification
 }

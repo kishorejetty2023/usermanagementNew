@@ -22,11 +22,6 @@ spring:
     ddl-auto: update
     show-sql: true
   generate-ddl: true
-#  datasource:
-#    password: Admin@1234
-#    username: spring
-#    url: jdbc:mysql://localhost:3306/mySpringApps?useSSL=false
-#    driver-class-name: com.mysql.cj.jdbc.Driver
 
   user:
     datasource:
@@ -70,17 +65,3 @@ resilience4j:
         limitForPeriod: 10
         limitRefreshPeriod: 10s
         timeoutDuration: 3s
-
-#spring:
-#  jpa:
-#    properties:
-#      hibernate:
-#        dialect: org.hibernate.dialect.MySQL5Dialect
-#    hibernate:
-#      ddl-auto: update
-#    show-sql: true
-#  datasource:
-#    password: Admin@1234
-#    username: spring
-#    url: jdbc:mysql://localhost:3306/mySpringApps?useSSL=false
-#    driver-class-name: com.mysql.cj.jdbc.Driver

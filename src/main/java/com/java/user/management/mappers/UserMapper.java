@@ -62,4 +62,15 @@ public interface UserMapper {
     List<Address> mapListAddresses(List<com.java.user.management.vo.Address> address);
 
 
+    @Mapping(source = "add_Line_One", target = "addLineOne")
+    @Mapping(source = "add_Line_Two", target = "addLineTwo")
+    @Mapping(source = "city",       target = "city")
+    @Mapping(source = "state",      target = "state")
+    @Mapping(source = "zip",        target = "zip")
+    @Mapping(source = "country",    target = "country")
+    @Mapping(source = "permanent",    target = "permanent")
+    @Mapping(source = "temp",    target = "temp")
+    com.java.user.management.vo.Address entityAddressToResponseAddress(Address address);
+
+    List<com.java.user.management.vo.Address> mapEtityListAddresses(List<Address> address);
 }
