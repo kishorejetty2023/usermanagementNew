@@ -53,7 +53,7 @@ public class CustomUtils {
     }
 
     /**
-     * This is a sample method that adds two numbers.
+     * This method helps in converting string Date to SQL Date.
      *
      * @param dateInString Takes date as string in the format dd-MM-yyyy.
      *

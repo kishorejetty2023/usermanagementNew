@@ -43,7 +43,7 @@ dependencies {
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
-	annotationProcessor 'org.mapstruct:mapstruct-processor:1.5.3.Final'
+	annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.2'
 
 	//============Check these=====================
 
@@ -58,4 +58,30 @@ dependencyManagement {
 
 tasks.named('test') {
 	useJUnitPlatform()
+	exclude '**/*IT.class','**/*E2E.class' // Exclude IT test from Unit
+}
+
+tasks.register('integrationTest', Test) {
+	description = 'Runs the integration tests.'
+	group = 'verification'
+
+	// Include integration tests and exclude unit tests
+	include '**/*IT.class'  // e.g., MyServiceIT for integration tests
+
+	// Use the same test logging and configurations as unit tests
+	testLogging {
+		events "passed", "skipped", "failed"
+	}
+}
+tasks.register('e2eCritical', Test) {
+	description = 'Runs the integration tests.'
+	group = 'verification'
+
+	// Include integration tests and exclude unit tests
+	include '**/*E2E.class'  // e.g., MyServiceIT for integration tests
+
+	// Use the same test logging and configurations as unit tests
+	testLogging {
+		events "passed", "skipped", "failed"
+	}
 }
