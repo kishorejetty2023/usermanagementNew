@@ -13,7 +13,7 @@ org:
 logging:
   level:
     org.hibernate.SQL: DEBUG
-    root: INFO
+    root: DEBUG
 spring:
   properties:
     hibernate:
@@ -37,7 +37,7 @@ spring:
 
 
 server:
-  port: 9090
+  port: 9091
 api:
   backed:
     url: http://localhost:9191/api/v1/producer/getMessage

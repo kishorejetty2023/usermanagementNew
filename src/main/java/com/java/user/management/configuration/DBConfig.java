@@ -23,7 +23,7 @@ import javax.sql.DataSource;
         entityManagerFactoryRef = "userEntityManagerFactory",
         basePackages = {"com.java.user.management.repository"},
         transactionManagerRef = "userTransactionManager")
-public class UserDBConfig {
+public class DBConfig {
 
     @Primary
     @Bean(name = "userDataSource")

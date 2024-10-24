@@ -7,10 +7,7 @@ import com.java.user.management.util.CustomUtils;
 
 import com.java.user.management.vo.UserRequest;
 import com.java.user.management.vo.UserResponse;
-import org.mapstruct.AfterMapping;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.MappingTarget;
+import org.mapstruct.*;
 
 import java.text.ParseException;
 import java.util.List;
@@ -22,37 +19,37 @@ public interface UserMapper {
 
 
     @Mapping(target = "id", source = "id")
-    @Mapping(target = "firstName", source = "FName")
-    @Mapping(target = "lastName", source = "LName")
+    @Mapping(target = "firstName", source = "f_Name")
+    @Mapping(target = "lastName", source = "l_Name")
     @Mapping(target = "emailId", source = "email")
-    @Mapping(target = "userId", source = "userId")
+    @Mapping(target = "userId", source = "user_Id")
     @Mapping(target="addressList", source = "addressList")
     UserResponse userEnityToResposne(UserEntity userEntity);
 
     @AfterMapping
     default void userEnityToResposne(@MappingTarget UserResponse userResponse,UserEntity userEntity){
-            userResponse.setDob(CustomUtils.convertSqlDateToDateString(userEntity.getBirthDate()));
+            userResponse.setDob(CustomUtils.convertSqlDateToDateString(userEntity.getBirth_Date()));
     }
 
 
-    @Mapping(target = "FName", source = "firstName")
-    @Mapping(target = "LName", source = "lastName")
+    @Mapping(target = "f_Name", source = "firstName")
+    @Mapping(target = "l_Name", source = "lastName")
     @Mapping(target = "email", source = "emailId")
-    @Mapping(target = "userId", source = "userId")
+    @Mapping(target = "user_Id", source = "userId")
     @Mapping(target="addressList", source = "addressList")
     UserEntity userRequestToEntity(UserRequest userRequest) throws ParseException;
 
     @AfterMapping
     default void userRequestToEntity( @MappingTarget UserEntity userEntity, UserRequest userRequest) throws ParseException {
             userEntity.setName(userRequest.getFirstName()+" "+userRequest.getLastName());
-            userEntity.setBirthDate(CustomUtils.convetStringDateToSqlDate(userRequest.getDob()));
+            userEntity.setBirth_Date(CustomUtils.convetStringDateToSqlDate(userRequest.getDob()));
     }
 
     List<UserResponse> map(List<UserEntity> userEntities);
 
 
-    @Mapping(target = "addLineOne", source = "addLineOne")
-    @Mapping(target = "addLineTwo", source = "addLineTwo")
+    @Mapping(target = "add_Line_One", source = "addLineOne")
+    @Mapping(target = "add_Line_Two", source = "addLineTwo")
     @Mapping(target = "city",       source = "city")
     @Mapping(target = "state",      source = "state")
     @Mapping(target = "zip",        source = "zip")
