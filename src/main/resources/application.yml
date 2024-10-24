@@ -12,8 +12,8 @@ org:
           level: FINE
 logging:
   level:
-    org.hibernate.SQL: DEBUG
-    root: DEBUG
+    org.hibernate.SQL: ERROR
+    root: INFO
 spring:
   properties:
     hibernate:

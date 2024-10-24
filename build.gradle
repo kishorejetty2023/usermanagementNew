@@ -104,7 +104,7 @@ tasks.register('integrationTest', Test, ()->{
 	classpath = sourceSets.test.runtimeClasspath
 
 	// Include integration tests and exclude unit tests
-	include '**/*IT.class'  // e.g., MyServiceIT for integration tests
+	include '**/*IT.class'
 	exclude it_Excludes
 	shouldRunAfter test
 	// Use the same test logging and configurations as unit tests
@@ -144,7 +144,7 @@ jacoco {
 }
 
 jacocoTestReport {
-	dependsOn test // Ensure tests run before generating the report
+	dependsOn test, integrationTest
 	reports {
 		xml.required = true
 		csv.required = false
@@ -176,7 +176,7 @@ jacocoTestCoverageVerification {
 			limit {
 				counter = 'CLASS'
 				value = 'COVEREDRATIO'
-				minimum = 0.01// Set minimum coverage percentage (80%)
+				minimum = 0.70// Set minimum coverage percentage (80%)
 			}
 		}
 	}

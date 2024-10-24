@@ -8,6 +8,7 @@ import com.java.user.management.vo.UserResponse;
 import com.java.user.management.vo.UserUpdateRequest;
 import jakarta.validation.Valid;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,8 +20,9 @@ import java.util.List;
 @RequestMapping("/api/v1/users")
 public class UserController {
 
-    private ExternalService externalService;
-    private UserService userService;
+    private final ExternalService externalService;
+
+    private final UserService userService;
 
     public UserController(UserService userService, ExternalService externalService){
         this.userService = userService;
