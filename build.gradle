@@ -47,7 +47,12 @@ dependencies {
 	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 	annotationProcessor 'org.projectlombok:lombok-mapstruct-binding:0.2.0'
 	annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.2'
-	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+
+
+	// Cucumber dependencies
+	testImplementation 'io.cucumber:cucumber-java:7.14.0'
+	testImplementation 'io.cucumber:cucumber-spring:7.14.0'
+	testImplementation 'io.cucumber:cucumber-junit:7.14.0'
 
 	//============Check these=====================
 
@@ -73,6 +78,30 @@ var test_excludes = [
 		'**/*Config.*',
 		'**/*Logger.*'
 ]
+
+tasks.register('cucumber', Test) {
+	description = "Run Cucumber tests"
+	group = "verification"
+	dependsOn integrationTest
+	doLast {
+		javaexec {
+			main = "io.cucumber.core.cli.Main"
+			classpath = configurations.cucumberRuntime + sourceSets.main.output + sourceSets.test.output
+			javaArgs = ['-Dspring.profiles.active=cucumber','-Dcucumber.plugin=com.wf.quality.testrun.CucumberTestRunPlugin']
+			args = [
+			        '--plugin','pretty',
+					'--plugin','html:build/reports/cucumber-reports.html',
+					'src/test/resources']
+		}
+	}
+	// Specify the path to your Cucumber feature files and glue code
+	testClassesDirs = sourceSets.test.output.classesDirs
+	classpath = sourceSets.test.runtimeClasspath
+	systemProperty 'cucumber.junit.platform.naming-strategy', 'long' // Optional, useful for reports
+
+	// Include Cucumber tests only
+	include '**/*CucumberTest*.class'
+}
 tasks.register('e2eTest', Test, ()->{
 	description = 'Runs the ent-to-end tests.'
 	group = 'verification'
