@@ -7,6 +7,7 @@ import com.java.user.management.vo.UserRequest;
 import com.java.user.management.vo.UserResponse;
 import com.java.user.management.vo.UserUpdateRequest;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -17,17 +18,13 @@ import java.util.List;
 
 @Slf4j
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/v1/users")
 public class UserController {
 
     private final ExternalService externalService;
 
     private final UserService userService;
-
-    public UserController(UserService userService, ExternalService externalService){
-        this.userService = userService;
-        this.externalService = externalService;
-    }
 
     @PostMapping("/createUser")
     @LogExecutionTime(additionalMessage = "This is a createUser-Post Method")

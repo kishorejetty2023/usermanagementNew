@@ -59,7 +59,7 @@ public class CustomUtils {
      *
      * @return The sum of the two numbers.
      */
-    public static Date convetStringDateToSqlDate(String dateInString) throws ParseException {
+    public static Date convertStringDateToSqlDate(String dateInString) throws ParseException {
 
         SimpleDateFormat formatter = new SimpleDateFormat(UserConstants.DATE_FORMAT, Locale.ENGLISH);
         java.util.Date date = formatter.parse(dateInString);

@@ -26,11 +26,13 @@ spring:
   user:
     datasource:
       jdbcUrl: jdbc:mysql://localhost:3306/mySpringApps?useSSL=false
-      password: Admin@1234
+      password: ENC(iV6xk0sOKde113G+RuSyK/n0Wnze7h2W1rNGgOEEm5VM+DRbPSG1O6WR3wa4RE13)
       username: spring
       driver-class-name: com.mysql.cj.jdbc.Driver
 
-
+jasypt:
+  encryptor:
+    password: rXzpBMH4EkKQMYAhalGMik8+Jz51Njb4OVYrSj8iIKSKrA==
 server:
   port: 9090
 api:

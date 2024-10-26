@@ -12,8 +12,7 @@ import org.mapstruct.*;
 import java.text.ParseException;
 import java.util.List;
 
-
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", builder = @Builder(disableBuilder = true))
 public interface UserMapper {
 
 
@@ -23,27 +22,31 @@ public interface UserMapper {
     @Mapping(target = "lastName", source = "l_Name")
     @Mapping(target = "emailId", source = "email")
     @Mapping(target = "userId", source = "user_Id")
+    @Mapping(target = "dob", expression = "java(com.java.user.management.util.CustomUtils.convertSqlDateToDateString(userEntity.getBirth_Date()))")
     @Mapping(target="addressList", source = "addressList")
     UserResponse userEnityToResposne(UserEntity userEntity);
 
-    @AfterMapping
-    default void userEnityToResposne(@MappingTarget UserResponse userResponse,UserEntity userEntity){
-            userResponse.setDob(CustomUtils.convertSqlDateToDateString(userEntity.getBirth_Date()));
-    }
+//    @AfterMapping
+//    default void userEnityToResposne(@MappingTarget UserResponse userResponse,UserEntity userEntity){
+//            userResponse.setDob(CustomUtils.convertSqlDateToDateString(userEntity.getBirth_Date()));
+//   }
 
 
+    @Mapping(target = "id", ignore = true)
     @Mapping(target = "f_Name", source = "firstName")
     @Mapping(target = "l_Name", source = "lastName")
+    @Mapping(target = "name", expression = "java(userRequest.getFirstName()+\" \"+userRequest.getLastName())")
     @Mapping(target = "email", source = "emailId")
     @Mapping(target = "user_Id", source = "userId")
+    @Mapping(target = "birth_Date", expression = "java(com.java.user.management.util.CustomUtils.convertStringDateToSqlDate(userRequest.getDob()))")
     @Mapping(target="addressList", source = "addressList")
     UserEntity userRequestToEntity(UserRequest userRequest) throws ParseException;
 
-    @AfterMapping
-    default void userRequestToEntity( @MappingTarget UserEntity userEntity, UserRequest userRequest) throws ParseException {
-            userEntity.setName(userRequest.getFirstName()+" "+userRequest.getLastName());
-            userEntity.setBirth_Date(CustomUtils.convetStringDateToSqlDate(userRequest.getDob()));
-    }
+//    @AfterMapping
+//    default void userRequestToEntity( @MappingTarget UserEntity userEntity, UserRequest userRequest) throws ParseException {
+//           userEntity.setName(userRequest.getFirstName()+" "+userRequest.getLastName());
+//           userEntity.setBirth_Date(CustomUtils.convertStringDateToSqlDate(userRequest.getDob()));
+//    }
 
     List<UserResponse> map(List<UserEntity> userEntities);
 
