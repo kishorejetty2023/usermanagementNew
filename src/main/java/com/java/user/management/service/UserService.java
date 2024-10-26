@@ -10,6 +10,7 @@ import com.java.user.management.vo.Address;
 import com.java.user.management.vo.UserRequest;
 import com.java.user.management.vo.UserResponse;
 import com.java.user.management.vo.UserUpdateRequest;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -20,26 +21,22 @@ import java.text.ParseException;
 import java.util.List;
 
 @Slf4j
+@RequiredArgsConstructor
 @Service
 public class UserService {
 
     @Value("${api.admin.id}")
     private String adminID;
-    private UserRepository userRepository;
 
-    private UserMapper userMapper;
+    private final UserRepository userRepository;
 
-    public UserService(UserRepository userRepository,
-                                UserMapper userMapper){
-        this.userRepository = userRepository;
-        this.userMapper = userMapper;
-    }
+    private final UserMapper userMapper;
 
     public ResponseEntity<UserResponse> saveUser(UserRequest userRequest) throws ParseException {
 
         log.info("calling Mappers");
         log.info("Actual date : {}",userRequest.getDob());
-        log.info("Converting to SQL Date {}", CustomUtils.convetStringDateToSqlDate(userRequest.getDob()));
+        log.info("Converting to SQL Date {}", CustomUtils.convertStringDateToSqlDate(userRequest.getDob()));
 
         validateAddress(userRequest.getAddressList());
         UserEntity userEntity = userRepository.save(userMapper.userRequestToEntity(userRequest));

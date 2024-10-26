@@ -12,20 +12,27 @@ org:
           level: FINE
 logging:
   level:
-    org.hibernate.SQL: DEBUG
+    org.hibernate.SQL: ERROR
     root: INFO
 spring:
-  jpa:
+  properties:
     hibernate:
-      ddl-auto: update
+      dialect: org.hibernate.dialect.MySQL8Dialect
+  hibernate:
+    ddl-auto: update
     show-sql: true
-  datasource:
-    password: Admin@1234
-    username: spring
-    url: jdbc:mysql://localhost:3306/mySpringApps?useSSL=false
-    driver-class-name: com.mysql.cj.jdbc.Driver
+  generate-ddl: true
 
+  user:
+    datasource:
+      jdbcUrl: jdbc:mysql://localhost:3306/mySpringApps?useSSL=false
+      password: ENC(iV6xk0sOKde113G+RuSyK/n0Wnze7h2W1rNGgOEEm5VM+DRbPSG1O6WR3wa4RE13)
+      username: spring
+      driver-class-name: com.mysql.cj.jdbc.Driver
 
+jasypt:
+  encryptor:
+    password: rXzpBMH4EkKQMYAhalGMik8+Jz51Njb4OVYrSj8iIKSKrA==
 server:
   port: 9090
 api:
@@ -60,17 +67,3 @@ resilience4j:
         limitForPeriod: 10
         limitRefreshPeriod: 10s
         timeoutDuration: 3s
-
-#spring:
-#  jpa:
-#    properties:
-#      hibernate:
-#        dialect: org.hibernate.dialect.MySQL5Dialect
-#    hibernate:
-#      ddl-auto: update
-#    show-sql: true
-#  datasource:
-#    password: Admin@1234
-#    username: spring
-#    url: jdbc:mysql://localhost:3306/mySpringApps?useSSL=false
-#    driver-class-name: com.mysql.cj.jdbc.Driver
