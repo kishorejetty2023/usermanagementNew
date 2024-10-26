@@ -53,13 +53,13 @@ public class CustomUtils {
     }
 
     /**
-     * This is a sample method that adds two numbers.
+     * This method helps in converting string Date to SQL Date.
      *
      * @param dateInString Takes date as string in the format dd-MM-yyyy.
      *
      * @return The sum of the two numbers.
      */
-    public static Date convetStringDateToSqlDate(String dateInString) throws ParseException {
+    public static Date convertStringDateToSqlDate(String dateInString) throws ParseException {
 
         SimpleDateFormat formatter = new SimpleDateFormat(UserConstants.DATE_FORMAT, Locale.ENGLISH);
         java.util.Date date = formatter.parse(dateInString);
