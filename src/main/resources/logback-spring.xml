@@ -40,7 +40,7 @@
     </appender>
 
     <!-- Logging at INFO level -->
-    <root level="DEBUG">
+    <root level="INFO">
         <appender-ref ref="ConsoleOutput" />
     </root>
 

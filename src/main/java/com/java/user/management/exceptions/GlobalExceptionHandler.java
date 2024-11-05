@@ -9,6 +9,7 @@ import org.springframework.web.bind.MissingRequestHeaderException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.Arrays;
 import java.util.NoSuchElementException;
@@ -57,7 +58,7 @@ public class GlobalExceptionHandler {
         log.error("Missing request header error : {}",mrhe);
         return new ResponseEntity<>(CustomError.builder()
                 .errorCode("0003")
-                .errorMsg(mrhe.getMessage())
+                .errorMsg(mrhe.getLocalizedMessage())
                 .build(), HttpStatus.BAD_REQUEST);
     }
 
@@ -81,6 +82,18 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(CustomError.builder()
                 .errorCode("0005")
                 .errorMsg(nse.getMessage())
+                .build(), HttpStatus.BAD_REQUEST);
+    }
+
+    //MethodArgumentTypeMismatchException
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<CustomError> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException matm){
+
+        log.error("Method Argument Type Mismatch exception : {}",matm);
+        return new ResponseEntity<>(CustomError.builder()
+                .errorCode("0006")
+                .errorMsg(matm.getCause().getLocalizedMessage())
                 .build(), HttpStatus.BAD_REQUEST);
     }
 }

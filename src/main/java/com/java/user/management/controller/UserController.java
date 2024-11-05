@@ -1,8 +1,12 @@
 package com.java.user.management.controller;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.java.user.management.aop.LogExecutionTime;
+import com.java.user.management.exceptions.CustomValidationException;
 import com.java.user.management.service.ExternalService;
 import com.java.user.management.service.UserService;
+import com.java.user.management.util.JsonObjectUtils;
 import com.java.user.management.vo.UserRequest;
 import com.java.user.management.vo.UserResponse;
 import com.java.user.management.vo.UserUpdateRequest;
@@ -15,6 +19,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.text.ParseException;
 import java.util.List;
+import java.util.Optional;
 
 @Slf4j
 @RestController
@@ -43,10 +48,9 @@ public class UserController {
 
     @GetMapping("/getUsersbyId/{id}")
     @LogExecutionTime(additionalMessage = "This is a getUsersbyId-Get Method")
-    public ResponseEntity<UserResponse> getUserById(@PathVariable("id") int id){
-
-        log.info("Converted ID : {}", id);
-        return userService.getUserById(id);
+    public ResponseEntity<UserResponse> getUserById(@PathVariable("id") Optional<Integer> id){
+        log.info("Converted ID : {}", id.orElseThrow());
+        return userService.getUserById(id.orElseThrow(() -> new CustomValidationException("ID is required")));
     }
 
     @PostMapping("/updateUserEmail")
