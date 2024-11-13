@@ -15,13 +15,6 @@ logging:
     org.hibernate.SQL: ERROR
     root: INFO
 spring:
-  properties:
-    hibernate:
-      dialect: org.hibernate.dialect.MySQL8Dialect
-  hibernate:
-    ddl-auto: update
-    show-sql: true
-  generate-ddl: true
   banner:
     location: classpath:banner.txt
 
@@ -31,6 +24,11 @@ spring:
       password: ENC(iV6xk0sOKde113G+RuSyK/n0Wnze7h2W1rNGgOEEm5VM+DRbPSG1O6WR3wa4RE13)
       username: spring
       driver-class-name: com.mysql.cj.jdbc.Driver
+      hibernate:
+        ddl-auto: update
+        show-sql: true
+        format-sql: true
+
 
 jasypt:
   encryptor:
@@ -69,3 +67,10 @@ resilience4j:
         limitForPeriod: 10
         limitRefreshPeriod: 10s
         timeoutDuration: 3s
+springdoc:
+  api-docs:
+    path: /v3/api-docs.yaml
+  swagger-ui:
+    disable-swagger-default-url: true
+
+

@@ -14,6 +14,10 @@ bootJar {
 	}
 }
 def it_Excludes = ['']
+def sonar_Exclusions = [
+		'com/java/user/management/vo/**'
+		,'com/java/user/management/constants/**'
+]
 java {
 	toolchain {
 		languageVersion = JavaLanguageVersion.of(17)
@@ -42,7 +46,7 @@ dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-web'
 	implementation 'org.springframework.cloud:spring-cloud-starter-circuitbreaker-resilience4j'
 	implementation 'org.springframework.boot:spring-boot-starter-aop'
-
+	implementation 'org.springdoc:springdoc-openapi-webmvc-core:1.8.0'
 	implementation 'org.apache.commons:commons-lang3:3.14.0'
 	implementation 'org.springframework.boot:spring-boot-starter-validation'
 	implementation 'com.github.ulisesbocchio:jasypt-spring-boot-starter:3.0.5'
@@ -145,7 +149,7 @@ tasks.register('integrationTest', Test, ()->{
 	group = 'verification'
 
 	useJUnitPlatform()
-	dependsOn test
+	//dependsOn test
 
 	testClassesDirs =  sourceSets.test.output.classesDirs
 	classpath = sourceSets.test.runtimeClasspath
@@ -186,6 +190,20 @@ tasks.register('e2eCritical', Test, ()->{
 	finalizedBy e2eTest
 })
 
+tasks.register('generateOpenApiYaml', JavaExec) {
+	mainClass.set("org.springframework.boot.loader.JarLauncher")
+	classpath = sourceSets.main.runtimeClasspath
+	group = 'other'
+	args = ["--springdoc.api-docs.path=/v3/api-docs.yaml"]
+	doLast {
+		copy {
+			from "${buildDir}/api-docs/v3/api-docs.yaml"
+			into "${buildDir}/generated/openapi"
+		}
+	}
+}
+
+
 jacoco {
 	toolVersion = "0.8.10" // Specify the JaCoCo version
 }
@@ -197,6 +215,10 @@ jacocoTestReport {
 		csv.required = false
 		html.outputLocation = file("${buildDir}/jacocoHtml") // HTML report path
 	}
+	// Exclude specific classes or packages
+	classDirectories.setFrom(
+			fileTree(dir: "$buildDir/classes/java/main", excludes: sonar_Exclusions )
+	)
 	afterEvaluate {
 		classDirectories.setFrom(files(classDirectories.files.collect{
 			fileTree(dir: it,
