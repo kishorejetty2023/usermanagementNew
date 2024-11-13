@@ -3,7 +3,6 @@ package com.java.user.management.mappers;
 
 import com.java.user.management.entity.Address;
 import com.java.user.management.entity.UserEntity;
-import com.java.user.management.util.CustomUtils;
 
 import com.java.user.management.vo.UserRequest;
 import com.java.user.management.vo.UserResponse;
@@ -42,11 +41,6 @@ public interface UserMapper {
     @Mapping(target="addressList", source = "addressList")
     UserEntity userRequestToEntity(UserRequest userRequest) throws ParseException;
 
-//    @AfterMapping
-//    default void userRequestToEntity( @MappingTarget UserEntity userEntity, UserRequest userRequest) throws ParseException {
-//           userEntity.setName(userRequest.getFirstName()+" "+userRequest.getLastName());
-//           userEntity.setBirth_Date(CustomUtils.convertStringDateToSqlDate(userRequest.getDob()));
-//    }
 
     List<UserResponse> map(List<UserEntity> userEntities);
 

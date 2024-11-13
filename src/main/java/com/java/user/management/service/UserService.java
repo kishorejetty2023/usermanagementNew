@@ -1,8 +1,10 @@
 package com.java.user.management.service;
 
 
+import com.java.user.management.constants.ErrorConstants;
 import com.java.user.management.entity.UserEntity;
 import com.java.user.management.exceptions.CustomValidationException;
+import com.java.user.management.exceptions.FieldErrorDetail;
 import com.java.user.management.mappers.UserMapper;
 import com.java.user.management.repository.UserRepository;
 import com.java.user.management.util.CustomUtils;
@@ -18,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.text.ParseException;
+import java.util.ArrayList;
 import java.util.List;
 
 @Slf4j
@@ -32,15 +35,46 @@ public class UserService {
 
     private final UserMapper userMapper;
 
+    private List<FieldErrorDetail> errors;
+
     public ResponseEntity<UserResponse> saveUser(UserRequest userRequest) throws ParseException {
-
-        log.info("calling Mappers");
-        log.info("Actual date : {}",userRequest.getDob());
-        log.info("Converting to SQL Date {}", CustomUtils.convertStringDateToSqlDate(userRequest.getDob()));
-
+        errors = new ArrayList<>();
         validateAddress(userRequest.getAddressList());
+        validateUserExists(userRequest);
         UserEntity userEntity = userRepository.save(userMapper.userRequestToEntity(userRequest));
         return new ResponseEntity<>(userMapper.userEnityToResposne(userEntity), HttpStatus.CREATED);
+    }
+
+    void validateUserExists(UserRequest userRequest) {
+        List<UserEntity> existingUsers = userRepository.findByUserIdOrFNameOrLName(userRequest.getUserId(),
+                userRequest.getFirstName(),
+                userRequest.getLastName());
+
+        // Separate the checks into userId and firstName + lastName
+        boolean isUserIdExists = existingUsers.stream()
+                .anyMatch(user -> user.getUser_Id().equals(userRequest.getUserId()));
+
+        boolean isFirstNameExists = existingUsers.stream()
+                .anyMatch(user -> user.getF_Name().equals(userRequest.getFirstName()));
+        boolean isLastNameExist = existingUsers.stream()
+                .anyMatch(user -> user.getL_Name().equals(userRequest.getLastName()));
+        log.info("isUserIdExists: {} :: isFirstNameExists: {} :: isLastNameExist: {}"
+                ,isUserIdExists,isFirstNameExists,isLastNameExist);
+        if (isUserIdExists){
+
+            errors.add(FieldErrorDetail.builder().field("userId").code(ErrorConstants.DUPLICATE_KEY).message("User Id already Exist").build());
+
+        }
+        if(isFirstNameExists && isLastNameExist){
+            errors.add(FieldErrorDetail.builder().field("firstName").code(ErrorConstants.DUPLICATE_KEY).message("User with last name already Exist").build());
+            errors.add(FieldErrorDetail.builder().field("lastName").code(ErrorConstants.DUPLICATE_KEY).message("User with last name already Exist").build());
+
+        }
+        errors.stream()
+                .findAny() // Checks if there is any element in the list
+                .ifPresent(item -> { // If an element is present, throw the exception
+                    throw new CustomValidationException(errors);
+                });
     }
 
 
@@ -69,7 +103,9 @@ public class UserService {
 
         System.out.println("Admin ID from yml : "+xAdmin);
         if(!CustomUtils.isValidAdminId(xAdmin,adminID)){
-            throw new CustomValidationException("Non Admins cannot delete user");
+            errors = new ArrayList<>();
+            errors.add(FieldErrorDetail.builder().field("x-adminId").code(ErrorConstants.MISSING_PARAMETER).message("Non Admins cannot delete user").build());
+            throw new CustomValidationException(errors);
         }
             userRepository.deleteById(id);
 
@@ -81,7 +117,14 @@ public class UserService {
         if(userUpdateRequest==null
                 || userUpdateRequest.getId()<=0){
             log.error("Id is required for update , id passed was - {}",userUpdateRequest.getId());
-            throw new CustomValidationException("Id is required for update");
+            throw new CustomValidationException(
+                    List.of(
+                            FieldErrorDetail.builder()
+                                    .field("id")
+                                    .code(ErrorConstants.MISSING_PARAMETER)
+                                    .message("ID is required for Update").build()
+                            )
+                                                );
         }
 
     }
@@ -91,7 +134,14 @@ public class UserService {
         long count = addressList.stream().filter(Address::isPermanent).count();
 
         if(count > 1){
-            throw new CustomValidationException("Only one permanent address is allowed ");
+            throw new CustomValidationException(
+                    List.of(
+                            FieldErrorDetail.builder()
+                                    .field("Address.isPermanent")
+                                    .code(ErrorConstants.VALIDATION_ERROR)
+                                    .message("Only one permanent address is allowed.").build()
+                    )
+            );
         }
     }
 
