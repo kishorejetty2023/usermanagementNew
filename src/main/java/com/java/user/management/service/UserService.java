@@ -39,7 +39,7 @@ public class UserService {
 
     public ResponseEntity<UserResponse> saveUser(UserRequest userRequest) throws ParseException {
         errors = new ArrayList<>();
-        validateAddress(userRequest.getAddressList());
+        validatePermanentAddress(userRequest.getAddressList());
         validateUserExists(userRequest);
         UserEntity userEntity = userRepository.save(userMapper.userRequestToEntity(userRequest));
         return new ResponseEntity<>(userMapper.userEnityToResposne(userEntity), HttpStatus.CREATED);
@@ -101,7 +101,8 @@ public class UserService {
 
     public ResponseEntity<String> deleteUserById(int id, String xAdmin){
 
-        System.out.println("Admin ID from yml : "+xAdmin);
+        log.info("Admin ID from app : {}",xAdmin);
+        log.info("Admin ID from YML : {}",adminID);
         if(!CustomUtils.isValidAdminId(xAdmin,adminID)){
             errors = new ArrayList<>();
             errors.add(FieldErrorDetail.builder().field("x-adminId").code(ErrorConstants.MISSING_PARAMETER).message("Non Admins cannot delete user").build());
@@ -129,7 +130,7 @@ public class UserService {
 
     }
 
-    private void validateAddress(List<Address> addressList) {
+    private void validatePermanentAddress(List<Address> addressList) {
 
         long count = addressList.stream().filter(Address::isPermanent).count();
 
