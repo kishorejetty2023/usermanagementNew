@@ -15,8 +15,11 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.util.List;
+
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -63,14 +66,54 @@ public class UserControllerIT {
         userRequest.setEmailId("1234gmail.com");
 
         // Act & Assert
-       mockMvc.perform(post("/api/v1/users/createUser")
+        mockMvc.perform(post("/api/v1/users/createUser")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(JsonObjectUtils.toJson(userRequest)))
-               .andExpect(status().isBadRequest())
-               .andExpect(jsonPath("$.errors[0].field").value("emailId"))
-               .andExpect(jsonPath("$.errors[0].code").value("INVALID_DATA"))
-               .andExpect(jsonPath("$.errors[0].message").value("Email id is not valid"));
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("emailId"))
+                .andExpect(jsonPath("$.errors[0].code").value("INVALID_DATA"))
+                .andExpect(jsonPath("$.errors[0].message").value("Email id is not valid"));
     }
+
+    @Test
+    void getAllUsersShouldGetListOfUsers() throws Exception {
+        // Arrange
+        List<UserResponse> userResponses = JsonObjectUtils
+                .mapJsonToUserResponseList("data/getAllUsersResponse.json",UserResponse.class);
+
+        when(userService.getAllUsers())
+                .thenReturn(new ResponseEntity<>(userResponses, HttpStatus.OK));
+
+        // Act & Assert
+        mockMvc.perform(get("/api/v1/users/getAllUsers"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(1)) // Assert the ID of the first user is 1
+                .andExpect(jsonPath("$[0].firstName").value("Kishore")) // Assert firstName is "Kishore"
+                .andExpect(jsonPath("$[0].lastName").value("Jetty")) // Assert lastName is "Jetty"
+                .andExpect(jsonPath("$[0].emailId").value("kishore87jetty@gmail.com")) // Assert emailId
+                .andExpect(jsonPath("$[0].dob").value("11-10-1987")) // Assert DOB
+                .andExpect(jsonPath("$[0].userId").value("k080303")); // Assert userId
+    }
+
+    @Test
+    void getUserByIdShouldUser() throws Exception {
+        // Arrange
+        UserResponse userResponse = JsonObjectUtils.convertToObject(
+                "data/UserResponse.json", UserResponse.class) ;
+        int id = 1;
+
+        when(userService.getUserById(id))
+                .thenReturn(new ResponseEntity<>(userResponse, HttpStatus.OK));
+
+        // Act & Assert
+        mockMvc.perform(get("/api/v1/users/getUsersbyId/"+id))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.firstName").value("Kishore"))
+                .andExpect(jsonPath("$.emailId").value("kishore87jetty@gmail.com"))
+                .andExpect(jsonPath("$.userId").value("K080303"));
+    }
+
 
     @Test
     void updateEmailByIdWithValidRequest() throws Exception {
