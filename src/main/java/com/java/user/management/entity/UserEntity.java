@@ -27,7 +27,7 @@ public class UserEntity {
     private String email;
     private Date birth_Date;
     private String user_Id;
-    @OneToMany(targetEntity = Address.class,cascade = CascadeType.ALL)
+    @OneToMany(targetEntity = Address.class,cascade = CascadeType.ALL, orphanRemoval = true)
     @JoinColumn(name = "ua_fk",referencedColumnName = "id")
     private List<Address> addressList;
 

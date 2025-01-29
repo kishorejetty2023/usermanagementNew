@@ -48,14 +48,10 @@ public class DBConfig {
     @Bean(name = "userEntityManagerFactory")
     public LocalContainerEntityManagerFactoryBean entityManagerFactoryBean
             (EntityManagerFactoryBuilder builder, @Qualifier("userDataSource") DataSource dataSource) {
-        Map<String,Object> propertes = new HashMap<>();
-        propertes.put("hibernate.hbm2ddl.auto",ddlAuto);
-        propertes.put("hibernate.show_sql",showSql);
-        propertes.put("hibernate.format_sql",formatSql);
-        //propertes.put("hibernate.dialect",dialect);
+        Map<String, Object> dbPropertes = getDBProperties();
         return builder.dataSource(dataSource)
                 .packages("com.java.user.management.entity")
-                .properties(propertes)
+                .properties(dbPropertes)
                 .persistenceUnit("UserEntity").build();
     }
 
@@ -64,6 +60,15 @@ public class DBConfig {
     public PlatformTransactionManager transactionManager
             (@Qualifier("userEntityManagerFactory") EntityManagerFactory userEntityManagerFactory) {
         return new JpaTransactionManager(userEntityManagerFactory);
+    }
+    private Map<String, Object> getDBProperties() {
+        // Hibernate settings
+        Map<String,Object> propertes = new HashMap<>();
+        propertes.put("hibernate.hbm2ddl.auto",ddlAuto);
+        propertes.put("hibernate.show_sql",showSql);
+        propertes.put("hibernate.format_sql",formatSql);
+        //propertes.put("hibernate.dialect",dialect);
+        return propertes;
     }
 
 }

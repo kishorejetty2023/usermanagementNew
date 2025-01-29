@@ -7,6 +7,7 @@ import com.java.user.management.vo.UserResponse;
 import java.io.File;
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 
 public class JsonObjectUtils {
 
@@ -50,5 +51,22 @@ public class JsonObjectUtils {
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
+    }
+
+    public static <T> List<UserResponse> mapJsonToUserResponseList(String jsonLocation, Class<T> clazz) throws IOException {
+            try {
+                URL resource = UserResponse.class.getClassLoader().getResource(jsonLocation);
+                if (resource == null) {
+                    throw new IllegalArgumentException("File not found!");
+                }
+                File jsonFile = new File(resource.getFile());
+                ObjectMapper objectMapper = new ObjectMapper();
+
+                // Convert JSON string to List<UserResponse>
+                return objectMapper.readValue(jsonFile, objectMapper.getTypeFactory().constructCollectionType(List.class, clazz));
+
+            } catch (IOException e) {
+            throw new RuntimeException(e);
+                }
     }
 }

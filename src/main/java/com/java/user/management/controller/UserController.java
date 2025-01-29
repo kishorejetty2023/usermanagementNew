@@ -131,7 +131,7 @@ public class UserController {
                     content = @Content(mediaType = "application/json",
                             schema = @Schema(implementation = CustomError.class)))
     })
-    @GetMapping("callAnotherBackend")
+    @GetMapping("/callAnotherBackend")
     @LogExecutionTime(additionalMessage = "This is a getMessage Method")
     public ResponseEntity<String> getMessage(){
         return externalService.callExternalService();

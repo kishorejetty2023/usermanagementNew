@@ -43,6 +43,7 @@ api:
     url: http://localhost:9191/api/v1/producer/getMessage
   admin:
     id: e1482313-aea9-4029-9214-505fce95e8bf
+    #ZTE0ODIzMTMtYWVhOS00MDI5LTkyMTQtNTA1ZmNlOTVlOGJm
 
 resilience4j:
   circuitbreaker:
