@@ -101,7 +101,7 @@ public class UserService {
 
     public ResponseEntity<String> deleteUserById(int id, String xAdmin){
 
-        log.info("Admin ID from app : {}",xAdmin);
+        log.info("Admin ID from request : {}",xAdmin);
         log.info("Admin ID from YML : {}",adminID);
         if(!CustomUtils.isValidAdminId(xAdmin,adminID)){
             errors = new ArrayList<>();

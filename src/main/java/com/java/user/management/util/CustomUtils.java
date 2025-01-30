@@ -60,14 +60,14 @@ public class CustomUtils {
     /**
      * This method helps in converting string Date to SQL Date.
      *
-     * @param adminId,appAdminId as input.
+     * @param xAdminId,adminId as input.
      *
      * @return true ir false based on appAdminId passed
      */
-    public static boolean isValidAdminId(String adminId,String appAdminId) {
+    public static boolean isValidAdminId(String xAdminId,String adminId) {
 
-        byte[] decodedBytes = Base64.getDecoder().decode(adminId);
+        byte[] decodedBytes = Base64.getDecoder().decode(xAdminId);
         log.info("Decoded String from Yml :{}",new String(decodedBytes));
-        return StringUtils.equals(appAdminId,new String(decodedBytes));
+        return StringUtils.equals(adminId,new String(decodedBytes));
     }
 }
