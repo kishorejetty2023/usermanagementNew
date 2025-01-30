@@ -205,6 +205,26 @@ tasks.register('generateOpenApiYaml', JavaExec) {
 	}
 }
 
+tasks.named('jar') {
+	enabled = false
+}
+
+tasks.register('copyJar', Copy) {
+	def jarFileName = "UserManagement-${version}.jar"
+	from "$buildDir/libs"
+	include jarFileName // Adjust to your actual JAR name
+	into 'target'  // Set your desired target location
+}
+build.finalizedBy(copyJar)  // Make sure this task runs after the build task
+
+tasks.clean.dependsOn("deleteTarget")
+
+tasks.register("deleteTarget") {
+	doLast {
+		delete("target")
+	}
+}
+
 
 jacoco {
 	toolVersion = "0.8.10" // Specify the JaCoCo version
