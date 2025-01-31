@@ -30,7 +30,7 @@ spring:
 
   user:
     datasource:
-      jdbcUrl: jdbc:mysql://localhost:3306/mySpringApps?useSSL=false
+      jdbcUrl: jdbc:mysql://${MY_SQL_URL:localhost}:3306/mySpringApps?useSSL=false
       password: Admin@1234
       username: spring
       driver-class-name: com.mysql.cj.jdbc.Driver

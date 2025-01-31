@@ -3,7 +3,7 @@ management:
     web:
       base-path: /manage
   server:
-    port: 9090
+    port: 8083
 org:
   springframework:
     data:

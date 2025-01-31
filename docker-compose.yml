@@ -1,0 +1,11 @@
+services:
+  usermanagement:
+    image: kishorejetty2023/usermanagement:1.0.0
+    container_name: usermanagement
+    ports:
+      - "9091:9091"
+      - "8083:8083"
+    environment:
+      - SPRING_PROFILES_ACTIVE=local
+      - MY_SQL_URL=host.docker.internal
+      - JAVA_OPTS=-Xms512m -Xmx1024m -Dlogging.level.root=DEBUG
