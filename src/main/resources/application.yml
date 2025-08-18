@@ -15,14 +15,15 @@ logging:
     org.hibernate.SQL: ERROR
     root: INFO
 spring:
-  banner:
-    location: classpath:banner.txt
-
+  logging:
+    level:
+      org.hibernate.SQL: DEBUG
+      root: INFO
   user:
     datasource:
-      jdbcUrl: jdbc:mysql://localhost:3306/mySpringApps?useSSL=false
-      password: ENC(iV6xk0sOKde113G+RuSyK/n0Wnze7h2W1rNGgOEEm5VM+DRbPSG1O6WR3wa4RE13)
-      username: spring
+      jdbcUrl: ${MY_SQL_URL}
+      username: ${SPRING_DATASOURCE_USERNAME} # TODO: Rotate encryption key and encrypt again
+      password: ${SPRING_DATASOURCE_PASSWORD}
       driver-class-name: com.mysql.cj.jdbc.Driver
       hibernate:
         ddl-auto: update

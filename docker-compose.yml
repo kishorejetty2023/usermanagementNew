@@ -1,11 +1,53 @@
+version: '3.8' # It's good practice to specify a version
+
 services:
   usermanagement:
     image: kishorejetty2023/usermanagement:1.0.0
     container_name: usermanagement
     ports:
-      - "9091:9091"
-      - "8083:8083"
+      - "9090:9090" # Assuming this is your application port
+      - "8083:8083" # Assuming this might be an actuator or debug port
     environment:
       - SPRING_PROFILES_ACTIVE=local
-      - MY_SQL_URL=host.docker.internal
+      # Updated to point to the new MySQL service 'db'
+      - MY_SQL_URL=jdbc:mysql://db:3306/mySpringApps?useSSL=false&allowPublicKeyRetrieval=true
+      - SPRING_DATASOURCE_USERNAME=spring
+      - SPRING_DATASOURCE_PASSWORD=Admin@1234 # <-- TODO: Change this!
       - JAVA_OPTS=-Xms512m -Xmx1024m -Dlogging.level.root=DEBUG
+    depends_on:
+      db:
+        condition: service_healthy
+
+    networks:
+      - app-network
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  db:
+    image: mysql:8.0 # Using MySQL version 8.0, you can choose another
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: Admin@1234 # <-- TODO: Change this!
+      MYSQL_DATABASE: mySpringApps # Database to be created on startup
+      MYSQL_USER: spring # User for your application
+      MYSQL_PASSWORD: Admin@1234 # <-- TODO: Change this! (Same as above for simplicity, or different)
+    ports:
+      # Expose MySQL port to the host if you need to connect directly (e.g., with a GUI)
+      # If not needed, you can remove this.
+      - "3307:3306" # Host port 3307 maps to container port 3306
+    volumes:
+      - mysql_data:/var/lib/mysql # Persist database data
+      - ./mySpringApps.sql:/docker-entrypoint-initdb.d/mySpringApps.sql
+    networks:
+      - app-network
+
+volumes:
+  mysql_data: # Defines the named volume for data persistence
+
+networks:
+  app-network: # Defines a custom network
+    driver: bridge
