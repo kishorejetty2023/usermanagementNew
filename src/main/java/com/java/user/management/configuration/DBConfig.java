@@ -28,16 +28,16 @@ import java.util.Map;
         transactionManagerRef = "userTransactionManager")
 public class DBConfig {
 
-    @Value("${spring.user.datasource.hibernate.ddl-auto}")
+    @Value("${spring.user.datasource.hibernate.ddl-auto:}")
     private String ddlAuto;
 
-    @Value("${spring.user.datasource.hibernate.show-sql}")
+    @Value("${spring.user.datasource.hibernate.show-sql:}")
     private String showSql;
 
-    @Value("${spring.user.datasource.hibernate.format-sql}")
+    @Value("${spring.user.datasource.hibernate.format-sql:}")
     private String formatSql;
 
-    @Value("${spring.user.datasource.hibernate.dialect}")
+    @Value("${spring.user.datasource.hibernate.dialect:}")
     private String dialect;
 
     @Primary
@@ -67,10 +67,10 @@ public class DBConfig {
     private Map<String, Object> getDBProperties() {
         // Hibernate settings
         Map<String,Object> propertes = new HashMap<>();
-        propertes.put("hibernate.hbm2ddl.auto",ddlAuto);
-        propertes.put("hibernate.show_sql",showSql);
-        propertes.put("hibernate.format_sql",formatSql);
-        propertes.put("hibernate.dialect",dialect);
+        if (!ddlAuto.isEmpty()) propertes.put("hibernate.hbm2ddl.auto", ddlAuto);
+        if (!showSql.isEmpty()) propertes.put("hibernate.show_sql", showSql);
+        if (!formatSql.isEmpty()) propertes.put("hibernate.format_sql", formatSql);
+        if (!dialect.isEmpty()) propertes.put("hibernate.dialect", dialect);
         return propertes;
     }
 

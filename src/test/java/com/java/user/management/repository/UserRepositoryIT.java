@@ -49,14 +49,24 @@ class UserRepositoryIT {
         UserEntity rt = userRepository.save(user);
         userRepository.flush();
         log.info("entity info : {}",rt);
-        // Act
+
+        // First update
         int updatedCount = userRepository.updateEmail("new@example.com", rt.getId());
+        log.info("updated records : {}",updatedCount);
         userRepository.flush();
-        // Assert
         assertThat(updatedCount).isEqualTo(1);
         UserEntity updatedUser = userRepository.findById(rt.getId()).orElseThrow();
-        log.info("entity info after update : {}",updatedUser);
+        log.info("entity info after first update : {}",updatedUser);
         assertThat(updatedUser.getEmail()).isEqualTo("new@example.com");
+
+        // Second update on the same record
+        int updatedCount2 = userRepository.updateEmail("second@example.com", rt.getId());
+        log.info("updated records after second update : {}",updatedCount2);
+        userRepository.flush();
+        assertThat(updatedCount2).isEqualTo(1);
+        UserEntity updatedUser2 = userRepository.findById(rt.getId()).orElseThrow();
+        log.info("entity info after second update : {}",updatedUser2);
+        assertThat(updatedUser2.getEmail()).isEqualTo("second@example.com");
     }
 
     @Test

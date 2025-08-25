@@ -14,7 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 @Entity
 @Table(name = "USER_TBL", uniqueConstraints = { @UniqueConstraint(columnNames = {"name"}),
-        @UniqueConstraint(columnNames = {"userId"})
+        @UniqueConstraint(columnNames = {"user_Id"})
         })
 public class UserEntity {
 
